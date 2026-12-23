@@ -684,9 +684,24 @@ class Gateway extends WC_Payment_Gateway {
 				if ( false !== $woocommerce_subscription ) {
 					$has_auto_renew = ( $has_auto_renew || ! $woocommerce_subscription->is_manual() );
 
+					$previous_subscription = ( new SubscriptionHelper( $woocommerce_subscription ) )->get_pronamic_subscription();
+
 					$woocommerce_subscription->add_meta_data( 'pronamic_subscription_id', $subscription->get_id(), true );
 
 					$woocommerce_subscription->save();
+
+					// The previous Pronamic subscription is no longer updated by WooCommerce.
+					if ( null !== $previous_subscription && $previous_subscription->get_id() !== $subscription->get_id() ) {
+						SubscriptionHelper::cancel_unused_pronamic_subscription(
+							$previous_subscription,
+							\sprintf(
+								/* translators: 1: new Pronamic Pay subscription ID, 2: WooCommerce subscription ID */
+								\__( 'Subscription cancelled because it has been replaced by subscription #%1$s for WooCommerce subscription #%2$s.', 'pronamic-pay-woocommerce' ),
+								(string) $subscription->get_id(),
+								(string) $woocommerce_subscription->get_id()
+							)
+						);
+					}
 				}
 			}
 

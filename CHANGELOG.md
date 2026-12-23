@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+### Fixed
+
+- Pronamic Pay subscriptions are now cancelled when they are replaced by a new Pronamic Pay subscription or when the WooCommerce subscription is deleted, for example when a customer tries to check out again. Previously these subscriptions could stay on hold forever.
+
 ## [4.17.1] - 2026-12-23
 
 ### Fixed
