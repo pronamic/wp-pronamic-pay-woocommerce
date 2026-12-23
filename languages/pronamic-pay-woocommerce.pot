@@ -397,3 +397,19 @@ msgstr ""
 #: views/admin-meta-box-woocommerce-subscription.php:32
 msgid "Subscription ID"
 msgstr ""
+
+#. translators: 1: payment URL, 2: payment ID, 3: charged back amount
+#: src/WooCommerceSubscriptionsController.php:301
+#, php-format
+msgid "<a href=\"%1$s\">Payment #%2$s</a> has been charged back for an amount of %3$s."
+msgstr ""
+
+#. translators: %s: failure reason
+#: src/WooCommerceSubscriptionsController.php:312
+#, php-format
+msgid "Reason: %s."
+msgstr ""
+
+#: src/WooCommerceSubscriptionsController.php:326
+msgid "The order status has not been changed automatically, please check this order and the subscription."
+msgstr ""
