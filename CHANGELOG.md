@@ -6,9 +6,19 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+## [4.17.1] - 2026-12-23
+
 ### Fixed
 
 - Renewal orders are now set to failed when the payment is fully charged back, so WooCommerce Subscriptions puts the subscription on hold and emails the customer a payment link. Other chargebacks of renewal orders are recorded in an order note. ([pronamic/pronamic.shop#71](https://github.com/pronamic/pronamic.shop/issues/71))
+
+### Composer
+
+- No changes to runtime package dependencies.
+
+Full set of changes: [`4.17.0...4.17.1`][4.17.1]
+
+[4.17.1]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/v4.17.0...v4.17.1
 
 ## [4.17.0] - 2026-11-17
 
@@ -719,7 +729,7 @@ Full set of changes: [`4.3.3...4.4.0`][4.4.0]
 ## 1.0.0 - 2014-12-19
 - First release.
 
-[unreleased]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/v4.17.0...HEAD
+[unreleased]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/v4.17.1...HEAD
 [4.3.3]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/4.3.2...4.3.3
 [4.3.2]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/4.3.1...4.3.2
 [4.3.1]: https://github.com/pronamic/wp-pronamic-pay-woocommerce/compare/4.3.0...4.3.1
