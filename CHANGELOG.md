@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](http://semver.org/) and [Keep a C
 
 ## [Unreleased][unreleased]
 
+### Fixed
+
+- Renewal orders are now set to failed when the payment is fully charged back, so WooCommerce Subscriptions puts the subscription on hold and emails the customer a payment link. Other chargebacks of renewal orders are recorded in an order note. ([pronamic/pronamic.shop#71](https://github.com/pronamic/pronamic.shop/issues/71))
+
 ## [4.17.0] - 2026-11-17
 
 ### Changed

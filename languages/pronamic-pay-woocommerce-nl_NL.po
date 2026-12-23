@@ -382,3 +382,19 @@ msgstr "Geen Pronamic Pay abonnement gevonden voor dit WooCommerce abonnement."
 #: views/admin-meta-box-woocommerce-subscription.php:32
 msgid "Subscription ID"
 msgstr "Abonnement ID"
+
+#. translators: 1: payment URL, 2: payment ID, 3: charged back amount
+#: src/WooCommerceSubscriptionsController.php:301
+#, php-format
+msgid "<a href=\"%1$s\">Payment #%2$s</a> has been charged back for an amount of %3$s."
+msgstr "<a href=\"%1$s\">Betaling #%2$s</a> is gestorneerd voor een bedrag van %3$s."
+
+#. translators: %s: failure reason
+#: src/WooCommerceSubscriptionsController.php:312
+#, php-format
+msgid "Reason: %s."
+msgstr "Reden: %s."
+
+#: src/WooCommerceSubscriptionsController.php:326
+msgid "The order status has not been changed automatically, please check this order and the subscription."
+msgstr "De bestelstatus is niet automatisch gewijzigd, controleer deze bestelling en het abonnement."

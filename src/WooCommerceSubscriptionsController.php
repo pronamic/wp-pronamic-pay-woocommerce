@@ -78,6 +78,8 @@ class WooCommerceSubscriptionsController {
 		}
 
 		\add_action( 'pronamic_payment_status_update_' . Extension::SLUG, $this->status_update( ... ), 10, 1 );
+
+		\add_action( 'pronamic_pay_update_payment', $this->maybe_process_chargeback( ... ), 20, 1 );
 	}
 
 	/**
@@ -229,6 +231,125 @@ class WooCommerceSubscriptionsController {
 		 * Update order payment method.
 		 */
 		WC_Subscriptions_Change_Payment_Gateway::update_payment_method( $order, $payment_method );
+	}
+
+	/**
+	 * Maybe process chargeback of a renewal order payment.
+	 *
+	 * A direct debit payment can be charged back after it was completed. The
+	 * renewal order is then still to be paid, so we set the order status to
+	 * 'failed'. WooCommerce Subscriptions will put the subscription on hold and
+	 * send the customer an email with a link to pay the renewal order. We don't
+	 * create a refund, because the customer can pay the same order again.
+	 *
+	 * @link https://github.com/pronamic/pronamic.shop/issues/71
+	 * @param Payment $payment Payment.
+	 * @return void
+	 */
+	private function maybe_process_chargeback( Payment $payment ) {
+		$charged_back_amount = $payment->get_charged_back_amount();
+
+		if ( null === $charged_back_amount ) {
+			return;
+		}
+
+		if ( Extension::SLUG !== $payment->get_source() ) {
+			return;
+		}
+
+		$order = \wc_get_order( $payment->get_source_id() );
+
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		if ( ! \wcs_order_contains_renewal( $order ) ) {
+			return;
+		}
+
+		// The order may have been paid again with another payment.
+		if ( (int) $order->get_meta( '_pronamic_payment_id' ) !== $payment->get_id() ) {
+			return;
+		}
+
+		if ( ! $order->is_paid() ) {
+			return;
+		}
+
+		/**
+		 * This function is called every time the payment is saved, so we keep
+		 * track of the charged back amount that has already been processed. We do
+		 * this per payment, because an order can be paid and charged back again.
+		 */
+		$payment_id         = (int) $payment->get_id();
+		$charged_back_value = (string) $charged_back_amount->get_value();
+
+		$processed_amounts = $order->get_meta( '_pronamic_pay_charged_back_amounts' );
+		$processed_amounts = \is_array( $processed_amounts ) ? $processed_amounts : [];
+
+		if ( ( $processed_amounts[ $payment_id ] ?? null ) === $charged_back_value ) {
+			return;
+		}
+
+		$processed_amounts[ $payment_id ] = $charged_back_value;
+
+		$order->update_meta_data( '_pronamic_pay_charged_back_amounts', $processed_amounts );
+		$order->save();
+
+		$note = \sprintf(
+			/* translators: 1: payment URL, 2: payment ID, 3: charged back amount */
+			\__( '<a href="%1$s">Payment #%2$s</a> has been charged back for an amount of %3$s.', 'pronamic-pay-woocommerce' ),
+			\esc_url( $payment->get_edit_payment_url() ),
+			\esc_html( (string) $payment->get_id() ),
+			\esc_html( $charged_back_amount->format_i18n() )
+		);
+
+		$failure_reason = $payment->get_failure_reason();
+
+		if ( null !== $failure_reason ) {
+			$note .= ' ' . \sprintf(
+				/* translators: %s: failure reason */
+				\__( 'Reason: %s.', 'pronamic-pay-woocommerce' ),
+				\esc_html( (string) $failure_reason )
+			);
+		}
+
+		$is_full_chargeback = (float) $charged_back_value >= (float) $order->get_total();
+
+		if ( $is_full_chargeback && $this->can_retry_renewal_order( $order ) ) {
+			$order->update_status( WooCommerce::ORDER_STATUS_FAILED, $note );
+
+			return;
+		}
+
+		$order->add_order_note(
+			$note . ' ' . \__( 'The order status has not been changed automatically, please check this order and the subscription.', 'pronamic-pay-woocommerce' )
+		);
+	}
+
+	/**
+	 * Check if the customer can pay the renewal order again.
+	 *
+	 * WooCommerce Subscriptions only suspends and reactivates a subscription
+	 * based on the last renewal order of the subscription.
+	 *
+	 * @param WC_Order $order WooCommerce order.
+	 * @return bool
+	 */
+	private function can_retry_renewal_order( WC_Order $order ) {
+		$subscriptions = \wcs_get_subscriptions_for_renewal_order( $order );
+
+		foreach ( $subscriptions as $subscription ) {
+			if ( ! $subscription->has_status( [ 'active', 'pending-cancel' ] ) ) {
+				return false;
+			}
+
+			if ( ! \wcs_is_order_last_renewal_of_subscription( $order, $subscription ) ) {
+				return false;
+			}
+		}
+
+		return \count( $subscriptions ) > 0;
 	}
 
 	/**
