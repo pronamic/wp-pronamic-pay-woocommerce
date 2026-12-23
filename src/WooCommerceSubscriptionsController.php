@@ -71,6 +71,8 @@ class WooCommerceSubscriptionsController {
 
 		\add_action( 'woocommerce_update_subscription', [ __NAMESPACE__ . '\SubscriptionUpdater', 'maybe_update_pronamic_subscription' ], 20, 1 );
 
+		\add_action( 'woocommerce_subscription_deleted', $this->cancel_pronamic_subscriptions( ... ), 10, 1 );
+
 		\add_filter( 'woocommerce_subscriptions_update_payment_via_pay_shortcode', $this->maybe_dont_update_payment_method( ... ), 10, 2 );
 
 		if ( \is_admin() ) {
@@ -155,6 +157,34 @@ class WooCommerceSubscriptionsController {
 		$source_id = $subscription->get_source_id();
 
 		return \wcs_get_edit_post_link( $source_id );
+	}
+
+	/**
+	 * Cancel the Pronamic subscriptions of a deleted WooCommerce subscription.
+	 *
+	 * WooCommerce Subscriptions deletes the subscriptions of an unpaid order and
+	 * creates new ones when the customer tries to check out again.
+	 *
+	 * @param int $woocommerce_subscription_id WooCommerce subscription ID.
+	 * @return void
+	 */
+	private function cancel_pronamic_subscriptions( $woocommerce_subscription_id ) {
+		if ( empty( $woocommerce_subscription_id ) ) {
+			return;
+		}
+
+		$pronamic_subscriptions = \get_pronamic_subscriptions_by_source( Extension::SLUG, (int) $woocommerce_subscription_id );
+
+		foreach ( $pronamic_subscriptions as $pronamic_subscription ) {
+			SubscriptionHelper::cancel_unused_pronamic_subscription(
+				$pronamic_subscription,
+				\sprintf(
+					/* translators: %s: WooCommerce subscription ID */
+					\__( 'Subscription cancelled because WooCommerce subscription #%s has been deleted.', 'pronamic-pay-woocommerce' ),
+					(string) $woocommerce_subscription_id
+				)
+			);
+		}
 	}
 
 	/**

@@ -413,3 +413,15 @@ msgstr ""
 #: src/WooCommerceSubscriptionsController.php:326
 msgid "The order status has not been changed automatically, please check this order and the subscription."
 msgstr ""
+
+#. translators: 1: new Pronamic Pay subscription ID, 2: WooCommerce subscription ID
+#: src/Gateway.php:699
+#, php-format
+msgid "Subscription cancelled because it has been replaced by subscription #%1$s for WooCommerce subscription #%2$s."
+msgstr ""
+
+#. translators: %s: WooCommerce subscription ID
+#: src/WooCommerceSubscriptionsController.php:183
+#, php-format
+msgid "Subscription cancelled because WooCommerce subscription #%s has been deleted."
+msgstr ""

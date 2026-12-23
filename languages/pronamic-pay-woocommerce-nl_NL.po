@@ -398,3 +398,15 @@ msgstr "Reden: %s."
 #: src/WooCommerceSubscriptionsController.php:326
 msgid "The order status has not been changed automatically, please check this order and the subscription."
 msgstr "De bestelstatus is niet automatisch gewijzigd, controleer deze bestelling en het abonnement."
+
+#. translators: 1: new Pronamic Pay subscription ID, 2: WooCommerce subscription ID
+#: src/Gateway.php:699
+#, php-format
+msgid "Subscription cancelled because it has been replaced by subscription #%1$s for WooCommerce subscription #%2$s."
+msgstr "Abonnement geannuleerd omdat het is vervangen door abonnement #%1$s voor WooCommerce-abonnement #%2$s."
+
+#. translators: %s: WooCommerce subscription ID
+#: src/WooCommerceSubscriptionsController.php:183
+#, php-format
+msgid "Subscription cancelled because WooCommerce subscription #%s has been deleted."
+msgstr "Abonnement geannuleerd omdat WooCommerce-abonnement #%s is verwijderd."
